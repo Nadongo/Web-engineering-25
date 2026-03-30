@@ -6,13 +6,20 @@ class Club < ApplicationRecord
   has_many :players
   belongs_to :league
 
+  # PROBLEM 1: Logic moved from Controller to Model
+  # We use Ruby's map and sum because 'age' is a method, not a DB column
+  def average_player_age
+    return 0 if players.empty?
+    ages = players.map(&:age)
+    (ages.sum.to_f / ages.size).round(1)
+  end
+
   def matches
     Match.where("home_team_id = ? OR away_team_id = ?", self.id, self.id)
   end
 
   def matches_on(year = nil)
     return nil unless year
-
     matches.where(kicked_off_at: Date.new(year, 1, 1).in_time_zone.all_year)
   end
 
@@ -28,34 +35,26 @@ class Club < ApplicationRecord
     match.draw?
   end
 
+  # PROBLEM 3: Refactored to eliminate code duplication using a private helper
   def win_on(year)
-    year = Date.new(year, 1, 1)
-    count = 0
-    matches.where(kicked_off_at: year.all_year).each do |match|
-      count += 1 if won?(match)
-    end
-    count
+    count_matches_by_result(year, :won?)
   end
 
   def lost_on(year)
-    year = Date.new(year, 1, 1)
-    count = 0
-    matches.where(kicked_off_at: year.all_year).each do |match|
-      count += 1 if lost?(match)
-    end
-    count
+    count_matches_by_result(year, :lost?)
   end
 
   def draw_on(year)
-    year = Date.new(year, 1, 1)
-    count = 0
-    matches.where(kicked_off_at: year.all_year).each do |match|
-      count += 1 if draw?(match)
-    end
-    count
+    count_matches_by_result(year, :draw?)
   end
 
-  def homebase
-    "#{hometown}, #{country}"
+  private
+
+  # Helper method to DRY up the code
+  def count_matches_by_result(year_int, result_method)
+    year_date = Date.new(year_int, 1, 1)
+    matches.where(kicked_off_at: year_date.all_year).count do |match|
+      send(result_method, match)
+    end
   end
 end

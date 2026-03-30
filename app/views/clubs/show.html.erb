@@ -1,7 +1,5 @@
 <p id="notice"><%= notice %></p>
-    <h1>
-      <%= @club.name %>
-    </h1>
+<h1><%= @club.name %></h1>
 
 <section class="wrapper">
   <%= image_tag @club.logo, size: "250x250" %>
@@ -24,44 +22,47 @@
 
     <p>
       <strong>Results:</strong>
+      <%# We assume last_year and this_year are defined in the controller or a helper %>
       <%= last_year %>: <%= @club.total_result_on(last_year) %>,
       <%= this_year %>: <%= @club.total_result_on(this_year) %>
     </p>
 
     <p>
-      <strong>Players Avarage age</strong>
-      <%= @players_average_age %>
+      <strong>Players Average age:</strong>
+      <%# PROBLEM 1: Calling the method we moved to the model %>
+      <%= @club.average_player_age %>
     </p>
 
   </div>
 </section>
 
 <section>
-  <p>
-    <h1>Players:</h1>
-    <table>
-      <thead>
+  <h1>Players:</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>name</th>
+        <th>position</th>
+        <th>country</th>
+        <th>age</th>
+        <th>birthday</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% @club.players.each do |player| %>
         <tr>
-          <th>name</th>
-          <th>position</th>
-          <th>country</th>
-          <th>age</th>
-          <th>birthday</th>
+          <td>          
+            <td><%= player.full_name %></td>
+          </td>
+          <td><%= player.position %></td>
+          <td><%= player.country %></td>
+          <td><%= player.age %></td>
+          <td><%= player.birthday %></td>
         </tr>
-      </thead>
-      <tbody>
-        <% @club.players.each do |player| %>
-          <tr>
-            <td><%= "#{player.firstname} #{player.lastname}" %></td>
-            <td><%= player.position %></td>
-            <td><%= player.country %></td>
-            <td><%= player.age %></td>
-            <td><%= player.birthday %></td>
-          </tr>
-        <% end %>
-      </tbody>
-    </table>
-  </p>
+      <% end %>
+    </tbody>
+  </table>
 </section>
 
+<hr>
 <%= link_to 'Back To Match Results', matches_path %>

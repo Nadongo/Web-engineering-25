@@ -1,41 +1,54 @@
 <p id="notice"><%= notice %></p>
 
 <h2><%= "#{@league.name} in #{last_year}" %></h2>
-  <table>
-    <thead>
-      <tr>
-        <th>Rank</th>
-        <th>Club</th>
-        <th>Digested Games Count</th>
-        <th>Points *</th>
-        <th>Win</th>
-        <th>Draw</th>
-        <th>Lost</th>
-        <th>Goals</th>
-        <th>Goals Conceded</th>
-        <th>Goals Difference</th>
-      </tr>
-    </thead>
 
-    <tbody>
-      <% @league.table_rows(last_year).each do |row| %>
-        <tr>
-          <td><%= row.rank %></td>
-          <td><%= row.club.name %></td>
-          <td><%= row.digested_games_count %></td>
-          <td><strong><%= row.points %></strong></td>
-          <td><%= row.win %></td>
-          <td><%= row.draw %></td>
-          <td><%= row.lost %></td>
-          <td><%= row.goals %></td>
-          <td><%= row.goals_conceded %></td>
-          <td><%= row.goal_difference %></td>
-        </tr>
-      <% end %>
-    </tbody>
+<table>
+  <thead>
+    <tr>
+      <th>Rank</th>
+      <th>Club</th>
+      <th>Games Played</th>
+      <th>Points *</th>
+      <th>Win</th>
+      <th>Draw</th>
+      <th>Lost</th>
+      <th>Goals</th>
+      <th>Goals Against</th>
+      <th>Goal Diff</th>
+    </tr>
+  </thead>
+
+  <tbody>
+    <%# The logic inside table_rows now returns Poros::LeagueTableRow objects %>
+    <% @league.table_rows(last_year).each_with_index do |row, index| %>
+      <tr>
+        <%# If rank isn't set in the model, we can use the index + 1 %>
+        <td><%= row.rank || index + 1 %></td>
+        
+        <%# Using the Club's name through the association %>
+        <td><%= row.club.name %></td>
+        
+        <%# These now call the methods defined in your refactored PORO %>
+        <td><%= row.digested_games_count %></td>
+        <td><strong><%= row.points %></strong></td>
+        <td><%= row.win %></td>
+        <td><%= row.draw %></td>
+        <td><%= row.lost %></td>
+        <td><%= row.goals %></td>
+        <td><%= row.goals_conceded %></td>
+        <td><%= row.goal_difference %></td>
+      </tr>
+    <% end %>
+  </tbody>
 </table>
 
-<p><%= "* Depending on the result of the match, points will be added as follows:
-        #{League::WIN_POINTS} points per win, #{League::DRAW_POINTS} point per draw, no point per lost" %></p>
+<div style="margin-top: 20px; font-size: 0.9em; color: #666;">
+  <p>* Points Calculation: 
+    <%= League::WIN_POINTS %> pts/win, 
+    <%= League::DRAW_POINTS %> pts/draw, 
+    0 pts/loss.
+  </p>
+</div>
 
+<hr>
 <%= link_to 'Back To Match Results', matches_path %>
